@@ -7,11 +7,15 @@
 
 **English version: [README-en.md](./README-en.md)**
 
+![](./images/screenshot.png)
+
 ## 简介
 探阅（Tanyue）是一款基于 Wails 构建的 Windows 本地文档检索工具。
 所有文档解析、索引构建、关键词检索全部在本机完成，无需联网、无需注册，文档不会上传到任何服务器，保护你的私有资料隐私。
 
 适合个人知识库、大量 PDF、PPT、Word、Markdown、TXT 文档批量检索，毫秒级返回搜索结果，高亮匹配内容。
+
+
 
 ## ✨ 核心特性
 - 🚀 **极速检索**：底层倒排索引，海量文档秒级响应，关键词高亮
@@ -27,7 +31,9 @@
 官网：https://tanyue.cancms.com
 
 ## 📌 说明
-本仓库为 **二进制发布仓库**，只存放发布版 Release 包，不包含源代码。
+本仓库为 **二进制发布仓库**，只存放发布版 Release 包，不包含源代码(Source code 里面包含exe可执行文件)。
+
+![](./images/download.png)
 
 ## 🔍 关键词
 探阅, Tanyue, 本地文档检索, 离线全文搜索, 本地知识库, PDF 检索, PPT 全文检索, Wails 桌面工具, 文档搜索工具, 隐私文档检索

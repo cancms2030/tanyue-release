@@ -7,6 +7,8 @@
 
 Chinese version: [README.md](./README.md)
 
+![](./images/screenshot.png)
+
 ## Introduction
 Tanyue is a Windows local document search application built with Wails.
 All document parsing, index building and keyword search run locally on your computer.
@@ -28,7 +30,9 @@ Get the latest portable package from [Releases](https://github.com/cancms2030/ta
 Official website: https://tanyue.cancms.com
 
 ## 📌 Note
-This repository is a **binary release repository**. It only hosts release packages, not source code.
+This repository is a **binary release repository**. It only hosts release packages, not source code. The exe file is inside the `Source code` zip file.
+
+![](./images/download.png)
 
 ## 🔍 Keywords
 Tanyue, local document search, offline full-text search, local knowledge base, PDF search, PPT search, Wails desktop app, private document search
