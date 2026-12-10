@@ -1,0 +1,89 @@
+# 环节	实现
+# 取最新版本	gh release list --json tagName 直接查 GitHub 上的 Release
+# 版本递增	patch +1，sort -V 保证 1.0.10 > 1.0.9
+# 打包	仓库全部文件，排除 .git 和 dist
+# 建 tag + Release	gh release create 自动基于当前 commit 建 tag
+# 附件	dist/*.zip 直接上传
+# 描述	手动传了用 --notes，否则 --generate-notes 自动生成
+
+# --
+#   自动模式：
+#   git add .
+# git commit -m "feat: 更新内容 [release]"
+# git push origin main
+
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "版本号（不含 v，留空自动递增 patch）"
+        required: false
+      title:
+        description: "Release 标题（留空用 tag）"
+        required: false
+      body:
+        description: "Release 描述（留空自动生成）"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.head_commit.message, '[release]')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: 计算版本号
+        id: ver
+        run: |
+          INPUT="${{ github.event.inputs.version }}"
+          if [ -n "$INPUT" ]; then
+            NEXT="$INPUT"
+          else
+            LATEST=$(gh release list --limit 200 --json tagName \
+              -q '.[].tagName' | sed 's/^v//' \
+              | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)
+            LATEST=${LATEST:-0.0.0}
+            IFS='.' read -r M N P <<< "$LATEST"
+            NEXT="$M.$N.$((P+1))"
+          fi
+          echo "version=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "tag=v$NEXT"       >> "$GITHUB_OUTPUT"
+          echo "下一版本: v$NEXT"
+
+      - name: 打包仓库
+        run: |
+          mkdir -p dist
+          ZIP="dist/tanyue-${{ steps.ver.outputs.version }}.zip"
+          zip -r "$ZIP" . -x ".git/*" "dist/*"
+          ls -lh dist/
+
+      - name: 创建 Release
+        run: |
+          TAG="${{ steps.ver.outputs.tag }}"
+          TITLE="${{ github.event.inputs.title }}"
+          BODY="${{ github.event.inputs.body }}"
+
+          ARGS=(--title "${TITLE:-$TAG}")
+          if [ -n "$BODY" ]; then
+            ARGS+=(--notes "$BODY")
+          else
+            ARGS+=(--generate-notes)
+          fi
+
+          gh release create "$TAG" dist/*.zip "${ARGS[@]}"
